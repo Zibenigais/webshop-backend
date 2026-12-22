@@ -1,0 +1,41 @@
+info:
+  name: Create Category (201)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/catalog/api/v1/categories"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "decor"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Capture new category id", function() {
+           expect(res.body.id).to.be.a('number');
+           bru.setEnvVar("categoryId", res.body.id);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.name
+      operator: eq
+      value: decor
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

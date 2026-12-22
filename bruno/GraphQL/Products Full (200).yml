@@ -1,0 +1,41 @@
+info:
+  name: Products Full (200)
+  type: graphql
+  seq: 2
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/catalog/graphql"
+  body:
+    query: "{ products { id name sku description category price inStock } }"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Same endpoint returns every requested field", function() {
+          const p = res.body.data.products[0];
+          expect(Object.keys(p)).to.have.members(
+            ["id", "name", "sku", "description", "category", "price", "inStock"]);
+        });
+        test("Derived fields resolve to the schema's flat types", function() {
+          const p = res.body.data.products[0];
+          expect(p.category).to.be.a('string');
+          expect(p.inStock).to.be.a('boolean');
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.products
+      operator: isArray
+    - expression: res.body.errors
+      operator: isUndefined
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

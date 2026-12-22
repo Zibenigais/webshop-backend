@@ -1,0 +1,38 @@
+info:
+  name: Replace - Not Found (404)
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/catalog/api/v1/products/99999"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Refurbished wizard hat",
+        "description": "Slightly singed around the brim.",
+        "categoryId": 2,
+        "price": 40.00,
+        "stock": 3
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.body.type
+      operator: eq
+      value: "https://webshop.example/errors/product-not-found"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

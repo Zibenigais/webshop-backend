@@ -1,0 +1,33 @@
+info:
+  name: Products Slim (200)
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/catalog/graphql"
+  body:
+    query: "{ products { name price } }"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Only requested fields come back", function() {
+          const p = res.body.data.products[0];
+          expect(Object.keys(p)).to.have.members(["name", "price"]);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.products
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

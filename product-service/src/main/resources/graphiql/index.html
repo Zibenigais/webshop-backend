@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  Custom GraphiQL page that OVERRIDES Spring for GraphQL's bundled one.
+
+  WHY THIS EXISTS: Spring's default /graphiql page loads GraphiQL and its
+  explorer plugin from unpkg with NO version pinned (…/graphiql/graphiql.min.js).
+  unpkg serves "latest", which is now GraphiQL 6.x — a completely different bundle
+  that no longer exposes the `GraphiQL` global this page's script uses. The result
+  is a page stuck forever on "Loading...", with a console full of CORS errors and
+  "GraphiQL is not defined".
+
+  THE FIX: pin every asset to an exact, compatible version (GraphiQL 3.x). Exact
+  versions also avoid unpkg's redirect from an unversioned URL, which was itself
+  being CORS-blocked. This file is otherwise identical to Spring's shell.
+-->
+<html lang="en">
+<head>
+    <title>GraphiQL</title>
+    <style>
+        body {
+            height: 100%;
+            margin: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #graphiql {
+            height: 100vh;
+        }
+    </style>
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/graphiql@3.8.3/graphiql.min.js" type="application/javascript"></script>
+    <link rel="stylesheet" href="https://unpkg.com/graphiql@3.8.3/graphiql.min.css" />
+    <script src="https://unpkg.com/@graphiql/plugin-explorer@3.2.5/dist/index.umd.js" crossorigin></script>
+    <link rel="stylesheet" href="https://unpkg.com/@graphiql/plugin-explorer@3.2.5/dist/style.css"/>
+</head>
+<body>
+<div id="graphiql">Loading...</div>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const path = params.get("path") || "/graphql";
+    const url = `${location.protocol}//${location.host}${path}`;
+    const wsPath = params.get("wsPath") || "/graphql";
+    const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const subscriptionUrl = `${wsProtocol}//${location.host}${wsPath}`;
+    const gqlFetcher = GraphiQL.createFetcher({'url': url, 'subscriptionUrl': subscriptionUrl});
+    const explorerPlugin = GraphiQLPluginExplorer.explorerPlugin();
+    const xsrfToken = document.cookie.match(new RegExp('(?:^| )XSRF-TOKEN=([^;]+)'));
+    const headers = xsrfToken ? `{ "X-XSRF-TOKEN" : "${ xsrfToken[1] }" }` : `{}`;
+    ReactDOM.render(
+        React.createElement(GraphiQL, {
+            fetcher: gqlFetcher,
+            defaultVariableEditorOpen: true,
+            headerEditorEnabled: true,
+            shouldPersistHeaders: true,
+            headers: headers,
+            plugins: [explorerPlugin]
+        }),
+        document.getElementById('graphiql'),
+    );
+</script>
+</body>
+</html>

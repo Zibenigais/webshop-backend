@@ -1,0 +1,40 @@
+info:
+  name: Patch Stock (200)
+  type: http
+  seq: 17
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/catalog/api/v1/products/{{productId}}"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "stock": 7
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.stock
+      operator: eq
+      value: "7"
+    - expression: res.body.name
+      operator: eq
+      value: Canned unicorn meat
+    - expression: res.body.price
+      operator: eq
+      value: "29.99"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

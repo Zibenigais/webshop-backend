@@ -1,0 +1,29 @@
+info:
+  name: Filter - Bad Status (400)
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/orders?status=BANANA"
+  headers:
+    - name: Authorization
+      value: "Bearer {{userToken}}"
+  params:
+    - name: status
+      value: BANANA
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

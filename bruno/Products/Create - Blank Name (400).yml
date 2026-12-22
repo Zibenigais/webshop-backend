@@ -1,0 +1,41 @@
+info:
+  name: Create - Blank Name (400)
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/catalog/api/v1/products"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "   ",
+        "sku": "BAD-NAME-001",
+        "categoryId": 1,
+        "price": 9.99,
+        "stock": 1
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body.type
+      operator: eq
+      value: "https://webshop.example/errors/validation"
+    - expression: res.body.title
+      operator: eq
+      value: Validation failed
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

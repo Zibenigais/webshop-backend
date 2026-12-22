@@ -1,0 +1,16 @@
+type Query {
+    products: [Product!]!
+    product(id: ID!): Product
+}
+
+type Product {
+    id: ID!
+    name: String!
+    sku: String!
+    description: String
+    category: String!
+    # Compromise: price is a BigDecimal in Java, but GraphQL has no money type.
+    # Float! keeps this first schema simple; it should become a BigDecimal scalar later.
+    price: Float!
+    inStock: Boolean!
+}

@@ -1,0 +1,36 @@
+info:
+  name: Filter Since Future Date (200)
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/orders?since=2100-01-01T00:00:00Z"
+  headers:
+    - name: Authorization
+      value: "Bearer {{userToken}}"
+  params:
+    - name: since
+      value: "2100-01-01T00:00:00Z"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Returns an empty list", function() {
+           expect(res.body).to.be.an('array');
+           expect(res.body.length).to.equal(0);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

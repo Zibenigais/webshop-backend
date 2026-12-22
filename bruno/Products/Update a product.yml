@@ -1,0 +1,38 @@
+info:
+  name: Update a product
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/catalog/api/v1/products/{{productId}}"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Canned unicorn meat",
+        "description": "Canned fresh daily. Sparkles slightly when opened.",
+        "categoryId": 1,
+        "price": 29.99,
+        "stock": 12
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.price
+      operator: eq
+      value: "29.99"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

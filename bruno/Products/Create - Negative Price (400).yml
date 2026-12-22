@@ -1,0 +1,38 @@
+info:
+  name: Create - Negative Price (400)
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/catalog/api/v1/products"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Free money",
+        "sku": "BAD-PRICE-001",
+        "categoryId": 1,
+        "price": -5.00,
+        "stock": 1
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body.type
+      operator: eq
+      value: "https://webshop.example/errors/validation"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

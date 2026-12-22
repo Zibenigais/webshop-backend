@@ -1,0 +1,38 @@
+info:
+  name: Create - SKU Too Long (400)
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/catalog/api/v1/products"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Long sku thing",
+        "sku": "THIS-SKU-IS-WAY-TOO-LONG-FOR-THE-40-CHAR-LIMIT",
+        "categoryId": 1,
+        "price": 9.99,
+        "stock": 1
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body.type
+      operator: eq
+      value: "https://webshop.example/errors/validation"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

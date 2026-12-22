@@ -1,0 +1,18 @@
+name: local
+variables:
+  - name: baseUrl
+    value: http://localhost:8080
+  - name: productServiceUrl
+    value: http://localhost:8081
+  - name: productId
+    value:
+      type: number
+      data: "10"
+  - name: productSku
+    value: UNI-MEAT-1795011560
+  - name: adminPassword
+    value: "{{process.env.LOCAL_ADMIN_PASSWORD}}"
+  - name: categoryId
+    value:
+      type: number
+      data: "9"

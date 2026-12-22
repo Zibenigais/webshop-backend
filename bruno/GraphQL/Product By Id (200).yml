@@ -1,0 +1,35 @@
+info:
+  name: Product By Id (200)
+  type: graphql
+  seq: 3
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/catalog/graphql"
+  body:
+    query: "{ product(id: {{productId}}) { id name } }"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Returns the product with the requested id", function() {
+          // GraphQL serialises ID as a string, so compare as strings.
+          expect(res.body.data.product.id).to.equal(String(bru.getEnvVar("productId")));
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.product.name
+      operator: isString
+    - expression: res.body.errors
+      operator: isUndefined
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

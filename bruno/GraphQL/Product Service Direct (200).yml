@@ -1,0 +1,30 @@
+info:
+  name: Product Service Direct (200)
+  type: graphql
+  seq: 5
+
+graphql:
+  method: POST
+  url: "{{productServiceUrl}}/graphql"
+  body:
+    query: "{ product(id: {{productId}}) { price inStock } }"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.product.price
+      operator: isNumber
+    - expression: res.body.data.product.inStock
+      operator: isBoolean
+    - expression: res.body.errors
+      operator: isUndefined
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

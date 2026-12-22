@@ -1,0 +1,9 @@
+.gradle/
+build/
+HELP.md
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/
+.idea/

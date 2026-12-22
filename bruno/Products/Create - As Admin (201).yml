@@ -1,0 +1,36 @@
+info:
+  name: Create - As Admin (201)
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/catalog/api/v1/products"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Bottled silence",
+        "sku": "SILENCE-{{$timestamp}}",
+        "description": "One jar of perfect quiet. Do not open in a library.",
+        "categoryId": 1,
+        "price": 19.99,
+        "stock": 7
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

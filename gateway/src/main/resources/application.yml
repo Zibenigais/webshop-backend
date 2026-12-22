@@ -1,0 +1,25 @@
+# gateway — the single public front door. Owns no data and no domain logic.
+server:
+  port: 8080                       # the one public port
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      # Spring Cloud Gateway 5 reads routes from server.webflux.routes
+      # (older tutorials show them directly under spring.cloud.gateway).
+      server:
+        webflux:
+          routes:
+            # Specific before general: /** below would swallow everything otherwise.
+            - id: catalogue            # browsing the catalogue → Product Service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/catalog/**
+              filters:
+                - StripPrefix=1        # /catalog/graphql → /graphql on 8081
+            - id: webshop              # everything else → Main Service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/**

@@ -1,0 +1,39 @@
+info:
+  name: Create - Duplicate SKU (409)
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}/catalog/api/v1/products"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Canned unicorn meat (counterfeit)",
+        "sku": "{{productSku}}",
+        "description": "Same SKU as the real thing. Run Create Product (201) first.",
+        "categoryId": 1,
+        "price": 4.99,
+        "stock": 3
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+    - expression: res.body.type
+      operator: eq
+      value: "https://webshop.example/errors/duplicate-sku"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
